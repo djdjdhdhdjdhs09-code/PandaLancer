@@ -30,7 +30,13 @@ jobs:
           gradle-version: 8.9
 
       - name: Build debug + release APK
-        run: gradle --no-daemon --stacktrace assembleDebug assembleRelease
+        run: |
+          set -o pipefail
+          gradle --no-daemon --console=plain assembleDebug assembleRelease 2>&1 | tee build.log
+
+      - name: Show key errors
+        if: failure()
+        run: grep -nE "^e: |What went wrong|Execution failed|error:" -A4 build.log | head -80
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
